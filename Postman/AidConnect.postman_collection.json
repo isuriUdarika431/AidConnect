@@ -1,0 +1,339 @@
+{
+  "info": {
+    "_postman_id": "4a304461-a2d2-4c09-9289-7a927de0a4cc",
+    "name": "AidConnect API — Coursework acceptance checks",
+    "description": "Starter collection for local development. Set baseUrl, then run the System Administrator login first. Requests are examples and must be executed against your own migrated local database.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5035"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "citizenToken",
+      "value": ""
+    },
+    {
+      "key": "organizationId",
+      "value": "1"
+    },
+    {
+      "key": "aidRequestId",
+      "value": "1"
+    },
+    {
+      "key": "volunteerId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "System Administrator login (saves token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"systemadmin@aidconnect.com\",\n  \"password\": \"SystemAdmin@Connect2026!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/Auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "if (body.token) pm.collectionVariables.set('token', body.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Citizen registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Sample Citizen\",\n  \"email\": \"citizen@example.test\",\n  \"phoneNumber\": \"0771234567\",\n  \"password\": \"CitizenDemo@2026\"\n}"
+            },
+            "url": "{{baseUrl}}/api/Auth/register"
+          }
+        },
+        {
+          "name": "Citizen login (saves citizenToken)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"citizen@example.test\",\n  \"password\": \"CitizenDemo@2026\"\n}"
+            },
+            "url": "{{baseUrl}}/api/Auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Citizen login returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "if (body.token) pm.collectionVariables.set('citizenToken', body.token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "System Administration",
+      "item": [
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/Users"
+          }
+        },
+        {
+          "name": "Create partner organisation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Relief Organisation\",\n  \"organizationType\": \"NGO\",\n  \"country\": \"Sri Lanka\",\n  \"contactPerson\": \"Sample Contact\",\n  \"email\": \"contact@example.test\",\n  \"phoneNumber\": \"0112345678\",\n  \"address\": \"Colombo, Sri Lanka\",\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/Organizations"
+          }
+        },
+        {
+          "name": "Create staff user (choose any approved staff role)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Sample Case Manager\",\n  \"email\": \"case.manager@example.test\",\n  \"phoneNumber\": \"0771234567\",\n  \"password\": \"CaseManagerDemo@2026\",\n  \"role\": \"Incident Case Manager\"\n}"
+            },
+            "url": "{{baseUrl}}/api/Users/staff"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Citizen Portal",
+      "item": [
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/CitizenProfiles/me"
+          }
+        },
+        {
+          "name": "Save my profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"householdType\": \"Family\",\n  \"householdSize\": 4,\n  \"address\": \"Colombo, Sri Lanka\",\n  \"preferredLanguage\": \"Sinhala\",\n  \"accessibilityNeeds\": \"\",\n  \"emergencyContactName\": \"Sample Contact\",\n  \"emergencyContactPhone\": \"0770000000\"\n}"
+            },
+            "url": "{{baseUrl}}/api/CitizenProfiles/me"
+          }
+        },
+        {
+          "name": "Get my volunteer profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/Volunteers/my"
+          }
+        },
+        {
+          "name": "Get my assigned volunteer tasks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/VolunteerTasks/my"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operational / AI workflows",
+      "item": [
+        {
+          "name": "List aid requests (case staff)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/AidRequests"
+          }
+        },
+        {
+          "name": "Analyze aid request (case staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/AIRecommendations/analyze/{{aidRequestId}}"
+          }
+        },
+        {
+          "name": "Get potential duplicate candidates (case staff)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/AIRecommendations/duplicates/{{aidRequestId}}"
+          }
+        },
+        {
+          "name": "Demand forecast (case staff)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/AIRecommendations/demand-forecast"
+          }
+        },
+        {
+          "name": "List resources (resource staff)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/Resources"
+          }
+        },
+        {
+          "name": "List shelters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/Shelters"
+          }
+        },
+        {
+          "name": "Get partner overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/PartnerCoordination/overview"
+          }
+        }
+      ]
+    }
+  ]
+}
